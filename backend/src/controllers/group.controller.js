@@ -267,25 +267,6 @@ const sendGroupMessage = async (req, res, next) => {
           }))
         );
 
-        
-
-        // notifications.forEach((notification) => {
-        //   console.log("Emitting notification to:", notification.recipient);
-
-        //   io.to(`user:${notification.recipient}`).emit(
-        //     "new-notification",
-        //     {
-        //       _id: notification._id,
-        //       group: groupId,
-        //       message: message._id,
-        //       sender: req.user.id,
-        //       notificationType: "new_message",
-        //       createdAt: notification.createdAt,
-        //     }
-        //   );
-
-        //   console.log("Notification emitted successfully");
-        // });
         notifications.forEach((notification) => {
   const roomName = `user:${notification.recipient}`;
 
