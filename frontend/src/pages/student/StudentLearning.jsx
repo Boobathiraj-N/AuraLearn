@@ -15,7 +15,6 @@ import {
   saveVideoProgress,
 } from "../../services/progressService";
 
-import AIMentor from "../../components/student/AIMentor";
 
 const getYouTubeVideoId = (url) => {
   if (!url) return null;
@@ -108,8 +107,6 @@ const [courseGroup, setCourseGroup] = useState(null);
   // Video resume position
   const [resumePosition, setResumePosition] = useState(0);
   const [youtubeReady, setYoutubeReady] = useState(false);
-
-  const [isAIMentorOpen, setIsAIMentorOpen] = useState(false);
 
   useEffect(() => {
     const fetchLearningData = async () => {
@@ -807,44 +804,6 @@ const [courseGroup, setCourseGroup] = useState(null);
           </aside>
         </div>
       </main>
-
-      {/* Floating AI Mentor */}
-      <div className="fixed bottom-6 right-6 z-50">
-
-        {/* AI Chat Window */}
-        {isAIMentorOpen && (
-          <div className="absolute bottom-16 right-0 w-[350px] max-w-[calc(100vw-32px)] shadow-2xl">
-            <div className="relative">
-              <button
-                onClick={() => setIsAIMentorOpen(false)}
-                className="absolute right-3 top-3 z-10 rounded-lg bg-white/10 p-2 text-gray-300 hover:bg-white/20"
-                aria-label="Close AI Mentor"
-              >
-                ✕
-              </button>
-
-              <AIMentor
-                courseId={courseId}
-                lessonId={selectedLesson?._id}
-                lessonTitle={selectedLesson?.title}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Floating Button */}
-        <button
-          onClick={() => setIsAIMentorOpen((prev) => !prev)}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-600 text-white shadow-xl shadow-violet-900/40 transition hover:scale-110 hover:bg-violet-500"
-          aria-label="Toggle AI Mentor"
-        >
-          {isAIMentorOpen ? (
-            <span className="text-2xl">✕</span>
-          ) : (
-            <span className="text-2xl">🤖</span>
-          )}
-        </button>
-      </div>
     </div>
   );
 };

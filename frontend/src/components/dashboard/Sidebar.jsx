@@ -13,6 +13,7 @@ import {
   Layers,
   MessageCircle,
   ShieldCheck,
+  Bot,
 } from "lucide-react";
 
 const adminMenuItems = [
@@ -34,6 +35,11 @@ const staffMenuItems = (role) => [
     label: "Leads",
     path: `/${role}/leads`,
     icon: ClipboardList,
+  },
+  {
+    label: "Course Knowledge AI",
+    path: `/${role}/course-ai`,
+    icon: Bot,
   },
   ...(role === "support"
     ? [

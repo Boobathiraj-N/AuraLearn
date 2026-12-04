@@ -17,7 +17,7 @@ const courseRoutes = require("./routes/course.routes");
 const courseFeedbackRoutes = require("./routes/courseFeedback.routes");
 const groupRoutes = require("./routes/group.routes");
 const notificationRoutes = require("./routes/notification.routes");
-const ragRoutes = require("./routes/rag.routes");
+const courseKnowledgeRoutes = require("./routes/courseKnowledge.routes");
 
 const app = express();
 
@@ -39,7 +39,7 @@ app.use("/api/courses", courseRoutes);
 app.use("/api/course-feedback", courseFeedbackRoutes);
 app.use("/api/groups", groupRoutes);
 app.use("/api/notifications", notificationRoutes);
-app.use("/api/rag", ragRoutes);
+app.use("/api/course-knowledge", courseKnowledgeRoutes);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({

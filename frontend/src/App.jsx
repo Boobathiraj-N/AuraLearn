@@ -38,6 +38,7 @@ import SupportGroups from "./pages/staff/SupportGroups";
 import SupportGroupChat from "./pages/staff/SupportGroupChat";
 import GroupAccessManagement from "./pages/admin/GroupAccessManagement";
 import MyPurchases from "./pages/student/MyPurchases";
+import CourseKnowledgeAI from "./pages/staff/CourseKnowledgeAI";
 
 import "./App.css";
 
@@ -162,6 +163,10 @@ function App() {
             <Route path="leads/:leadId" element={<LeadDetails />} />
             <Route path="groups" element={<SupportGroups />} />
             <Route path="groups/:groupId" element={<SupportGroupChat />} />
+            <Route
+              path="course-ai"
+              element={<CourseKnowledgeAI />}
+            />
           </Route>
         </Route>
 
@@ -171,6 +176,10 @@ function App() {
             <Route index element={<Navigate to="/sales/leads" replace />} />
             <Route path="leads" element={<LeadManagement />} />
             <Route path="leads/:leadId" element={<LeadDetails />} />
+            <Route
+              path="course-ai"
+              element={<CourseKnowledgeAI />}
+            />
           </Route>
         </Route>
 
