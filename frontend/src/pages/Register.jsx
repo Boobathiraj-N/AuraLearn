@@ -1,9 +1,10 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { registerStudent, verifyStudentOtp } from "../services/authService";
 
 function Register() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -18,6 +19,9 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [countryCode, setCountryCode] = useState("+91");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -46,7 +50,10 @@ function Register() {
     setLoading(true);
 
     try {
-      const result = await registerStudent(formData);
+      const result = await registerStudent({
+        ...formData,
+        mobile: `${countryCode}${formData.mobile}`,
+      });
 
       setOtpSent(true);
       setMessage(
@@ -77,14 +84,20 @@ function Register() {
 
     try {
       const result = await verifyStudentOtp({
-        mobile: formData.mobile.trim(),
+        mobile: `${countryCode}${formData.mobile}`.trim(),
         otp: otp.trim(),
     });
 
-      setMessage(result.message || "Account verified successfully!");
-      setTimeout(() => {
-        window.location.href = "/login";
-      }, 1000);
+    if (!result.token || !result.user) {
+      throw new Error("Authentication response is incomplete.");
+    }
+
+    // Save authentication details
+    localStorage.setItem("authToken", result.token);
+    localStorage.setItem("authUser", JSON.stringify(result.user));
+
+    // Navigate to student dashboard
+    navigate("/student", { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -126,7 +139,7 @@ function Register() {
           Learn something new every day ✨
         </div>
       </section>
-
+      
       <section className="auth-form-section">
         <div className="auth-form-container">
           <div className="mobile-brand">
@@ -175,18 +188,40 @@ function Register() {
 
                 <div className="field">
                   <label htmlFor="mobile">Mobile number</label>
-                  <input
-                    id="mobile"
-                    name="mobile"
-                    type="tel"
-                    placeholder="Include country code, e.g. +919876543210"
-                    value={formData.mobile}
-                    onChange={handleChange}
-                    autoComplete="tel"
-                    pattern="^\+[1-9]\d{7,14}$"
-                    title="Enter a number with country code, such as +919876543210"
-                    required
-                  />
+
+                  <div className="flex gap-2">
+                    <select
+                      value={countryCode}
+                      onChange={(event) => setCountryCode(event.target.value)}
+                      className="rounded-lg border border-gray-300 bg-white px-3"
+                      aria-label="Country code"
+                    >
+                      <option value="+91">🇮🇳 +91</option>
+                      <option value="+1">🇺🇸 +1</option>
+                      <option value="+44">🇬🇧 +44</option>
+                      <option value="+971">🇦🇪 +971</option>
+                      <option value="+61">🇦🇺 +61</option>
+                      <option value="+65">🇸🇬 +65</option>
+                    </select>
+
+                    <input
+                      id="mobile"
+                      name="mobile"
+                      type="tel"
+                      placeholder="Enter mobile number"
+                      value={formData.mobile}
+                      onChange={(event) =>
+                        setFormData((previous) => ({
+                          ...previous,
+                          mobile: event.target.value.replace(/\D/g, "").slice(0, 15),
+                        }))
+                      }
+                      autoComplete="tel-national"
+                      minLength={7}
+                      maxLength={15}
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div className="field">
@@ -206,34 +241,54 @@ function Register() {
 
                 <div className="field">
                   <label htmlFor="password">Password</label>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="At least 8 characters"
-                    value={formData.password}
-                    onChange={handleChange}
-                    minLength={8}
-                    maxLength={72}
-                    autoComplete="new-password"
-                    required
-                  />
+                  <div className="password-wrapper">
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="At least 8 characters"
+                      value={formData.password}
+                      onChange={handleChange}
+                      minLength={8}
+                      maxLength={72}
+                      autoComplete="new-password"
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowPassword((previous) => !previous)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="field">
                   <label htmlFor="confirmPassword">Confirm password</label>
-                  <input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="Enter your password again"
-                    value={confirmPassword}
-                    onChange={(event) =>
-                      setConfirmPassword(event.target.value)
-                    }
-                    maxLength={72}
-                    autoComplete="new-password"
-                    required
-                  />
+                  <div className="password-wrapper">
+                    <input
+                      id="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="Enter your password again"
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      maxLength={72}
+                      autoComplete="new-password"
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() =>
+                        setShowConfirmPassword((previous) => !previous)
+                      }
+                    >
+                      {showConfirmPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
                 </div>
 
                 {error && <div className="alert error">{error}</div>}

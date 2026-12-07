@@ -209,9 +209,19 @@ const verifyStudentOtp = async (req, res, next) => {
 
     await OtpChallenge.deleteOne({ _id: challenge._id });
 
+    const token = require("jsonwebtoken").sign(
+      {
+        id: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
     return res.status(201).json({
       success: true,
       message: "Email verified and student account created successfully",
+      token,
       user: {
         id: user._id,
         name: user.name,
