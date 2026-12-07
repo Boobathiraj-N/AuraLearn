@@ -100,14 +100,15 @@ const registerStudent = async (req, res, next) => {
       ),
     });
 
-    const delivery = await sendOtp(normalizedMobile, otp);
+      await sendOtp({
+        email: normalizedEmail,
+        name,
+        otp,
+      });
 
     return res.status(200).json({
       success: true,
-      message: "OTP generated. Verify your mobile number to complete registration.",
-      ...(delivery.developmentOtp
-        ? { developmentOtp: delivery.developmentOtp }
-        : {}),
+      message: "OTP sent to your email. Please verify to complete registration.",
     });
   } catch (error) {
     if (challenge) {
@@ -117,6 +118,7 @@ const registerStudent = async (req, res, next) => {
     next(error);
   }
 };
+
 
 const verifyStudentOtp = async (req, res, next) => {
   try {
@@ -130,7 +132,7 @@ const verifyStudentOtp = async (req, res, next) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Valid mobile number and 6-digit OTP are required",
+        message: "Valid registered mobile number and 6-digit email OTP are required",
       });
     }
 
@@ -200,7 +202,8 @@ const verifyStudentOtp = async (req, res, next) => {
       mobile: challenge.mobile,
       profileType: challenge.profileType,
       role: "student",
-      isMobileVerified: true,
+      isMobileVerified: false,
+      isEmailVerified: true,
       isActive: true,
     });
 
@@ -208,7 +211,7 @@ const verifyStudentOtp = async (req, res, next) => {
 
     return res.status(201).json({
       success: true,
-      message: "Mobile verified and student account created successfully",
+      message: "Email verified and student account created successfully",
       user: {
         id: user._id,
         name: user.name,
@@ -217,12 +220,14 @@ const verifyStudentOtp = async (req, res, next) => {
         profileType: user.profileType,
         role: user.role,
         isMobileVerified: user.isMobileVerified,
+        isEmailVerified: user.isEmailVerified,
       },
     });
   } catch (error) {
     next(error);
   }
 };
+
 
 const loginUser = async (req, res, next) => {
   try {

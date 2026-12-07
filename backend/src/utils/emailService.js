@@ -117,6 +117,48 @@ AuraLearn AI Team
   return transporter.sendMail(mailOptions);
 };
 
+const sendRegistrationOtpEmail = async ({ email, name, otp }) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_APP_PASSWORD) {
+    throw new Error("Email credentials are missing in the environment.");
+  }
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_APP_PASSWORD,
+    },
+  });
+
+  return transporter.sendMail({
+    from: `"AuraLearn AI" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: "Your AuraLearn AI registration OTP",
+    text: `
+Hello ${name},
+
+Your AuraLearn AI registration OTP is: ${otp}
+
+This OTP expires in 5 minutes.
+
+If you did not request this, please ignore this email.
+
+AuraLearn AI Team
+    `,
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#111827">
+        <h2 style="color:#7c3aed">Verify your email</h2>
+        <p>Hello ${escapeHtml(name)},</p>
+        <p>Your AuraLearn AI registration OTP is:</p>
+        <h1 style="letter-spacing:8px;color:#7c3aed">${escapeHtml(otp)}</h1>
+        <p>This OTP expires in 5 minutes.</p>
+        <p>If you did not request this, please ignore this email.</p>
+        <p style="color:#6b7280;font-size:12px">AuraLearn AI Team</p>
+      </div>
+    `,
+  });
+};
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => {
     const entities = {
@@ -134,4 +176,5 @@ function escapeHtml(value) {
 module.exports = {
   sendStaffActivationEmail,
   sendPasswordResetEmail,
+  sendRegistrationOtpEmail,
 };

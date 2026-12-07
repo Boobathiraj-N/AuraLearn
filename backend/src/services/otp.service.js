@@ -1,4 +1,6 @@
+
 const crypto = require("crypto");
+const { sendRegistrationOtpEmail } = require("../utils/emailService");
 
 const generateOtp = () => {
   return crypto.randomInt(100000, 1000000).toString();
@@ -17,18 +19,14 @@ const hashOtp = (mobile, otp) => {
     .digest("hex");
 };
 
-const sendOtp = async (mobile, otp) => {
-  const provider = process.env.OTP_PROVIDER;
-  const isProduction = process.env.NODE_ENV === "production";
-
-  if (provider === "mock" && !isProduction) {
-    console.log(`[DEV ONLY] OTP for ${mobile}: ${otp}`);
-
-    return { developmentOtp: otp };
+const sendOtp = async ({ email, name, otp }) => {
+  if (!email) {
+    throw new Error("Registration email is missing");
   }
 
-  // A real SMS provider must be integrated here.
-  throw new Error("SMS OTP provider is not configured");
+  await sendRegistrationOtpEmail({ email, name, otp });
+
+  return { success: true };
 };
 
 module.exports = { generateOtp, hashOtp, sendOtp };

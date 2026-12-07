@@ -51,7 +51,7 @@ function Register() {
       setOtpSent(true);
       setMessage(
         result.message ||
-          "Registration started. Check your mobile for the OTP."
+          "Registration started. Check your email for the OTP."
       );
     } catch (err) {
       setError(
@@ -259,8 +259,7 @@ function Register() {
                 <span className="eyebrow">ONE LAST STEP</span>
                 <h2>Verify your account</h2>
                 <p>
-                  Enter the OTP sent to your registered mobile number.
-                  Follow your backend's configured OTP delivery method.
+                  Enter the 6-digit OTP sent to your registered email address.
                 </p>
               </div>
 
