@@ -498,7 +498,7 @@ const handleSubmitFeedback = async () => {
 
                 {profileOpen && (
                   <div className="absolute right-0 top-14 w-52 overflow-hidden rounded-xl border border-white/10 bg-[#18181b] p-2 shadow-2xl">
-                    <button
+                    {/* <button
                       onClick={() => {
                         setProfileOpen(false);
                         navigate("/student/progress");
@@ -506,7 +506,7 @@ const handleSubmitFeedback = async () => {
                       className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-gray-300 hover:bg-white/5"
                     >
                       My Progress
-                    </button>
+                    </button> */}
 
                     <button
                       onClick={() => {
