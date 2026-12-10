@@ -9,6 +9,7 @@ const {
   markNotificationAsRead,
   markAllNotificationsAsRead,
   markGroupNotificationsAsRead,
+  deleteReadNotifications,
 } = require("../controllers/notification.controller");
 // Get all notifications
 router.get("/", protect, getMyNotifications);
@@ -27,5 +28,8 @@ router.patch(
   protect,
   markGroupNotificationsAsRead
 );
+
+// Clear only read notifications
+router.delete("/read", protect, deleteReadNotifications);
 
 module.exports = router;

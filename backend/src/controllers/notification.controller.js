@@ -161,12 +161,32 @@ const markAllNotificationsAsRead = async (req, res, next) => {
   }
 };
 
+// DELETE ALL READ NOTIFICATIONS
+const deleteReadNotifications = async (req, res, next) => {
+  try {
+    const result = await GroupNotification.deleteMany({
+      recipient: req.user.id,
+      isRead: true,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Read notifications deleted successfully",
+      deletedCount: result.deletedCount,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 module.exports = {
   getMyNotifications,
   getUnreadCount,
   markNotificationAsRead,
   markAllNotificationsAsRead,
   markGroupNotificationsAsRead,
+  deleteReadNotifications,
 };
 
 

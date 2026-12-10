@@ -9,6 +9,7 @@ import {
   ChevronDown,
   LockKeyhole,
   LogOut,
+  Trash2,
 } from "lucide-react";
 
 import {
@@ -21,6 +22,7 @@ import {
   getUnreadCount,
   markNotificationAsRead,
   markGroupNotificationsAsRead,
+  deleteReadNotifications,
 } from "../../services/notificationService";
 
 import { connectSocket } from "../../services/socketService";
@@ -120,6 +122,26 @@ useEffect(() => {
     }
   };
 
+  const handleClearReadNotifications = async () => {
+  const hasReadNotifications = notifications.some(
+    (notification) => notification.isRead
+  );
+
+  if (!hasReadNotifications) return;
+
+  try {
+    setNotificationLoading(true);
+
+    await deleteReadNotifications();
+
+    await fetchNotifications();
+  } catch (error) {
+    console.error("Failed to clear read notifications:", error);
+  } finally {
+    setNotificationLoading(false);
+  }
+  };
+
   const handleOpenNotification = async (notification) => {
     try {
       if (!notification.isRead) {
@@ -205,7 +227,8 @@ useEffect(() => {
 
             {notificationOpen && (
               <div className="absolute right-0 top-14 z-50 w-80 overflow-hidden rounded-xl border border-white/10 bg-[#18181b] shadow-2xl sm:w-96">
-                <div className="border-b border-white/10 px-4 py-3">
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                <div>
                   <h3 className="font-semibold text-white">
                     Notifications
                   </h3>
@@ -214,6 +237,19 @@ useEffect(() => {
                     {unreadCount} unread messages
                   </p>
                 </div>
+
+                {notifications.some((notification) => notification.isRead) && (
+                  <button
+                    type="button"
+                    onClick={handleClearReadNotifications}
+                    disabled={notificationLoading}
+                    className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Trash2 size={14} />
+                    Clear Read
+                  </button>
+                )}
+              </div>
 
                 <div className="max-h-96 overflow-y-auto">
                   {notificationLoading ? (

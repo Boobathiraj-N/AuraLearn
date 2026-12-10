@@ -62,4 +62,11 @@ export const markGroupNotificationsAsRead = async (groupId) => {
   return response.data;
 };
 
+// DELETE ALL READ NOTIFICATIONS
+export const deleteReadNotifications = async () => {
+  const response = await notificationApi.delete("/notifications/read");
+
+  return response.data;
+};
+
 export default notificationApi;
