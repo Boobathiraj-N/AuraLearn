@@ -23,6 +23,39 @@ import {
 import { startRazorpayPayment } from "../../utils/razorpayPayment";
 import authAPI from "../../services/authService";
 
+const getYouTubeEmbedUrl = (url) => {
+  if (!url) return "";
+
+  try {
+    const parsedUrl = new URL(url);
+    const hostname = parsedUrl.hostname.replace(/^www\./, "");
+
+    let videoId = null;
+
+    if (hostname === "youtu.be") {
+      videoId = parsedUrl.pathname.split("/")[1];
+    } else if (
+      hostname === "youtube.com" ||
+      hostname === "m.youtube.com"
+    ) {
+      if (parsedUrl.pathname === "/watch") {
+        videoId = parsedUrl.searchParams.get("v");
+      } else {
+        const match = parsedUrl.pathname.match(
+          /^\/(embed|shorts|live)\/([^/]+)/
+        );
+        videoId = match?.[2];
+      }
+    }
+
+    return videoId
+      ? `https://www.youtube.com/embed/${videoId}`
+      : "";
+  } catch {
+    return "";
+  }
+};
+
 const CourseIntroduction = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
@@ -503,7 +536,7 @@ const handleEnrollment = async () => {
             <div className="aspect-video bg-black">
               <iframe
                 key={selectedLesson._id}
-                src={selectedLesson.videoUrl}
+                src={getYouTubeEmbedUrl(selectedLesson.videoUrl)}
                 title={selectedLesson.title}
                 className="h-full w-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
