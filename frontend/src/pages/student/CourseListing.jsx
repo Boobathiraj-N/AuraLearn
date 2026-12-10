@@ -11,6 +11,7 @@ import {
   getUnreadCount,
   getMyNotifications,
   markNotificationAsRead,
+  deleteReadNotifications,
 } from "../../services/notificationService";
 
 import {
@@ -259,6 +260,28 @@ const handleSubmitFeedback = async () => {
   }
   };
 
+  const handleClearReadNotifications = async () => {
+  const hasReadNotifications = notifications.some(
+    (notification) => notification.isRead
+  );
+
+  if (!hasReadNotifications) return;
+
+  try {
+    setNotificationLoading(true);
+
+    await deleteReadNotifications();
+
+    const result = await getMyNotifications();
+    setNotifications(result.data || []);
+  } catch (error) {
+    console.error("Failed to clear read notifications:", error);
+  } finally {
+    setNotificationLoading(false);
+  }
+  };
+
+
   const handleOpenNotification = async (notification) => {
     try {
       if (!notification.isRead) {
@@ -412,13 +435,27 @@ const handleSubmitFeedback = async () => {
                 {notificationOpen && (
                   <div className="absolute right-0 top-14 z-50 w-80 overflow-hidden rounded-xl border border-white/10 bg-[#18181b] shadow-2xl sm:w-96">
 
-                    <div className="border-b border-white/10 px-4 py-3">
-                      <h3 className="font-semibold text-white">
-                        Notifications
-                      </h3>
-                      <p className="mt-1 text-xs text-gray-400">
-                        {unreadCount} unread messages
-                      </p>
+                    <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                      <div>
+                        <h3 className="font-semibold text-white">
+                          Notifications
+                        </h3>
+
+                        <p className="mt-1 text-xs text-gray-400">
+                          {unreadCount} unread messages
+                        </p>
+                      </div>
+
+                      {notifications.some((notification) => notification.isRead) && (
+                        <button
+                          type="button"
+                          onClick={handleClearReadNotifications}
+                          disabled={notificationLoading}
+                          className="rounded-lg px-2 py-1.5 text-xs font-medium text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                        >
+                          Clear Read
+                        </button>
+                      )}
                     </div>
 
                     <div className="max-h-96 overflow-y-auto">
