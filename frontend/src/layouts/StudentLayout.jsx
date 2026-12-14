@@ -414,6 +414,12 @@ function StudentLayout() {
             >
               My Courses
             </button>
+            <button
+              onClick={() => navigate("/student/groups")}
+              className="rounded-lg px-4 py-2 text-sm text-gray-400 transition hover:bg-violet-500/10 hover:text-white"
+            >
+              Groups
+            </button>
           </div>
         </header>
 

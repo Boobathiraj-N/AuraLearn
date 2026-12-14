@@ -1,2 +1,11 @@
 node_modules/
 .env
+
+# Local database backups
+backups/
+
+# One-time migration and verification scripts
+scripts/backfillCourseGroupMembers.js
+scripts/backupDatabase.js
+scripts/checkEnrollments.js
+scripts/verifyGroupMemberships.js
