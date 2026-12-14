@@ -1,6 +1,10 @@
 
 import { useEffect, useState, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {
+  useNavigate,
+  useParams,
+  useOutletContext,
+} from "react-router-dom";
 import { ArrowLeft, Send, Image, X, Users } from "lucide-react";
 import {
   getGroupMessages,
@@ -17,6 +21,7 @@ import { markGroupNotificationsAsRead } from "../../services/notificationService
 
 
 function GroupChat() {
+  const { setUnreadCount } = useOutletContext();
   const { groupId } = useParams();
   const navigate = useNavigate();
 
@@ -137,12 +142,18 @@ return () => {
     };
   }, []);
 
-  useEffect(() => {
+useEffect(() => {
   if (!groupId) return;
 
   const markGroupAsRead = async () => {
     try {
-      await markGroupNotificationsAsRead(groupId);
+      const response = await markGroupNotificationsAsRead(groupId);
+
+      const clearedCount = response.modifiedCount || 0;
+
+      setUnreadCount((prev) =>
+        Math.max(0, prev - clearedCount)
+      );
     } catch (error) {
       console.error(
         "Failed to mark group notifications as read:",
@@ -152,7 +163,7 @@ return () => {
   };
 
   markGroupAsRead();
-  }, [groupId]);
+}, [groupId, setUnreadCount]);
 
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];

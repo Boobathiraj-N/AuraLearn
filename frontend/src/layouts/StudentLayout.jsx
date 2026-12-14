@@ -6,6 +6,7 @@ import {
   getUnreadCount,
   getMyNotifications,
   markNotificationAsRead,
+  markGroupNotificationsAsRead,
   deleteReadNotifications,
 } from "../services/notificationService";
 
@@ -207,7 +208,7 @@ function StudentLayout() {
       <div className="min-h-screen lg:ml-64">
 
         {/* TOP NAVBAR */}
-        <header className="sticky top-0 z-20  bg-[#111114]/75 shadow-lg shadow-black/20 backdrop-blur-2xl">
+        <header className="sticky top-0 z-50  bg-[#111114]/75 shadow-lg shadow-black/20 backdrop-blur-2xl">
 
           {/* TOP ROW */}
           <div className="flex h-20 items-center justify-between gap-3 px-4 sm:px-7">
@@ -418,7 +419,7 @@ function StudentLayout() {
 
         {/* PAGE CONTENT */}
         <main className="w-full max-w-none px-0 pt-4 pb-0">
-          <Outlet context={{ search, setSearch }} />
+          <Outlet context={{ search, setSearch, setUnreadCount }} />
         </main>
       </div>
     </div>
