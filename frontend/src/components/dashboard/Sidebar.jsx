@@ -16,6 +16,12 @@ import {
   Bot,
 } from "lucide-react";
 
+const studentMenuItems = [
+  { label: "Dashboard", path: "/student", icon: LayoutDashboard },
+  { label: "My Courses", path: "/student/my-courses", icon: BookOpen },
+  { label: "My Purchases", path: "/student/my-purchases", icon: ClipboardList },
+];
+
 const adminMenuItems = [
   { label: "Dashboard", path: "/admin", icon: LayoutDashboard },
   { label: "Staff Management", path: "/admin/staff", icon: Users },
@@ -56,11 +62,13 @@ function Sidebar({ open, onClose }) {
   const user = getAuthUser();
   const role = user?.role;
 
-  const menuItems =
-    role === "admin"
-      ? adminMenuItems
-      : role === "support" || role === "sales"
-        ? staffMenuItems(role)
+ const menuItems =
+  role === "admin"
+    ? adminMenuItems
+    : role === "support" || role === "sales"
+      ? staffMenuItems(role)
+      : role === "student"
+        ? studentMenuItems
         : [];
 
 

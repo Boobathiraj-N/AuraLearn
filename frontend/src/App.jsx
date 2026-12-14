@@ -39,6 +39,8 @@ import SupportGroupChat from "./pages/staff/SupportGroupChat";
 import GroupAccessManagement from "./pages/admin/GroupAccessManagement";
 import MyPurchases from "./pages/student/MyPurchases";
 import CourseKnowledgeAI from "./pages/staff/CourseKnowledgeAI";
+import StudentLayout from "./layouts/StudentLayout";
+import StudentGroups from "./pages/student/StudentGroups";
 
 import "./App.css";
 
@@ -94,43 +96,52 @@ function App() {
 
 
 
+
         {/* Student Protected Routes */}
         <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
-          {/* Student Landing Page - Course Catalog */}
-          <Route path="/student" element={<CourseListing />} />
+          <Route element={<StudentLayout />}>
+            {/* Student Landing Page */}
+            <Route path="/student" element={<CourseListing />} />
 
-          {/* Old course listing URL redirects to landing page */}
-          <Route
-            path="/student/courses"
-            element={<Navigate to="/student" replace />}
-          />
+            {/* Old course listing URL */}
+            <Route
+              path="/student/courses"
+              element={<Navigate to="/student" replace />}
+            />
 
-          {/* Courses Introduction Page Navigation */}
-          <Route
-            path="/student/courses/:courseId"
-            element={<CourseIntroduction />}
-          />
+            {/* Course Introduction */}
+            <Route
+              path="/student/courses/:courseId"
+              element={<CourseIntroduction />}
+            />
 
-          {/* Enrolled Courses */}
-          <Route path="/student/my-courses" element={<MyCourses />} />
+            {/* Enrolled Courses */}
+            <Route path="/student/my-courses" element={<MyCourses />} />
 
-          {/* Student Learning */}
-          <Route
-            path="/student/courses/:courseId/learn"
-            element={<StudentLearning />}
-          />
+            {/* Student Learning */}
+            <Route
+              path="/student/courses/:courseId/learn"
+              element={<StudentLearning />}
+            />
 
-          {/* Group Chat */}
-          <Route
-            path="/student/groups/:groupId"
-            element={<GroupChat />}
-          />
+            {/* Student Groups List */}
+            <Route
+              path="/student/groups"
+              element={<StudentGroups />}
+            />
 
-          {/* My Purchases */}
-          <Route
-            path="/student/my-purchases"
-            element={<MyPurchases />}
-          />
+            {/* Group Chat */}
+            <Route
+              path="/student/groups/:groupId"
+              element={<GroupChat />}
+            />
+
+            {/* My Purchases */}
+            <Route
+              path="/student/my-purchases"
+              element={<MyPurchases />}
+            />
+          </Route>
         </Route>
 
         {/* Unauthorized */}
@@ -138,6 +149,7 @@ function App() {
           path="/unauthorized"
           element={<h1>403 - Access Denied</h1>}
         />
+
 
         {/* Admin Protected Routes */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>

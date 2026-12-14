@@ -1,9 +1,10 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Send, Image, X } from "lucide-react";
+import { ArrowLeft, Send, Image, X, Users } from "lucide-react";
 import {
   getGroupMessages,
+  getMyGroups,
   sendGroupMessage,
   sendGroupImage,
 } from "../../services/groupService";
@@ -26,6 +27,7 @@ function GroupChat() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [groupDetails, setGroupDetails] = useState(null);
 
   const imageInputRef = useRef(null);
 
@@ -49,6 +51,24 @@ function GroupChat() {
   useEffect(() => {
     fetchMessages();
   }, [groupId]);
+
+  useEffect(() => {
+  const fetchGroupDetails = async () => {
+    try {
+      const response = await getMyGroups();
+
+      const currentGroup = (response.data || []).find(
+        (group) => String(group.groupId) === String(groupId)
+      );
+
+      setGroupDetails(currentGroup || null);
+    } catch (error) {
+      console.error("Failed to load group details:", error);
+    }
+  };
+
+  fetchGroupDetails();
+}, [groupId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
@@ -222,23 +242,37 @@ return () => {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-[#efeae2]">
-      {/* Header */}
-      <header className="flex items-center gap-3 bg-indigo-700 px-4 py-4 text-white shadow">
-        <button onClick={() => navigate(-1)}>
-          <ArrowLeft size={22} />
-        </button>
+    <div className="flex h-[calc(100dvh-64px)] min-h-0 flex-col overflow-hidden bg-[#09090b]">
 
-        <div>
-          <h1 className="font-semibold">Course Group</h1>
-          <p className="text-xs text-indigo-200">
-            Group Discussion
-          </p>
-        </div>
-      </header>
+    {/* Header */}
+    <header className="sticky top-0 z-20 flex shrink-0 items-center gap-3 bg-indigo-700 px-4 py-4 text-white shadow">
+      <button
+        type="button"
+        onClick={() => navigate("/student/groups")}
+        className="rounded-full p-1 hover:bg-indigo-600"
+      >
+        <ArrowLeft size={22} />
+      </button>
+
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-500">
+        <Users size={20} />
+      </div>
+
+      <div className="min-w-0">
+        <h1 className="truncate font-semibold">
+          {groupDetails?.groupName || "Course Group"}
+        </h1>
+
+        <p className="truncate text-xs text-indigo-200">
+          {groupDetails?.course?.title || "Group Discussion"}
+          {groupDetails?.memberCount != null &&
+            ` • ${groupDetails.memberCount} members`}
+        </p>
+      </div>
+    </header>
 
       {/* Messages */}
-      <main className="flex-1 overflow-y-auto px-4 py-5">
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
         <div className="mx-auto flex max-w-3xl flex-col gap-3">
           {loading ? (
             <p className="text-center text-gray-500">
@@ -268,13 +302,13 @@ return () => {
                   <div
                     className={`max-w-[80%] rounded-xl px-4 py-2 shadow-sm ${
                       isOwnMessage
-                        ? "bg-[#d9fdd3]"
-                        : "bg-white"
+                        ? "bg-indigo-600"
+                        : "bg-[#18181b]"
                     }`}
                   >
                     {!isOwnMessage && (
                       <div className="mb-1 flex items-center gap-2">
-                        <span className="text-xs font-semibold text-indigo-600">
+                        <span className="text-xs font-semibold text-indigo-400">
                           {message.sender?.name || "User"}
                         </span>
 
@@ -293,7 +327,7 @@ return () => {
                         className="max-h-72 w-full rounded-lg object-contain"
                       />
                     ) : (
-                      <p className="break-words text-sm text-gray-800">
+                      <p className="break-words text-sm text-white">
                         {message.content}
                       </p>
                     )}
@@ -318,7 +352,7 @@ return () => {
 
       {/* Image Preview */}
       {imagePreview && (
-        <div className="border-t bg-white px-4 py-3">
+        <div className="border-t bg-[#18181b] px-4 py-3">
           <div className="relative w-fit">
             <img
               src={imagePreview}
@@ -345,7 +379,7 @@ return () => {
       {/* Message Input */}
       <form
         onSubmit={handleSendMessage}
-        className="flex items-center gap-3 border-t bg-white px-4 py-3"
+        className="sticky bottom-0 z-20 flex shrink-0 items-center gap-3 border-t border-gray-700 bg-[#18181b] px-4 py-3"
       >
         <input
           type="file"
@@ -368,7 +402,7 @@ return () => {
           onChange={(e) => setContent(e.target.value)}
           placeholder="Type a message..."
           maxLength={5000}
-          className="flex-1 rounded-full bg-gray-100 px-5 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-400"
+          className="flex-1 rounded-full bg-[#27272a] px-5 py-3 text-sm text-white outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-400"
         />
 
         <button
