@@ -2,6 +2,10 @@
 const mongoose = require("mongoose");
 const Module = require("../models/Module");
 const Course = require("../models/Course");
+const {
+  ingestCourseKnowledge,
+} = require("../services/courseKnowledgeIngestion.service");
+const Lesson = require("../models/Lesson");
 
 // CREATE MODULE
 const createModule = async (req, res, next) => {
@@ -45,6 +49,12 @@ const createModule = async (req, res, next) => {
       order: Number(order),
       status,
     });
+
+    try {
+      await ingestCourseKnowledge(course);
+    } catch (error) {
+      console.error("Module knowledge ingestion failed:", error.message);
+    }
 
     return res.status(201).json({
       success: true,
@@ -174,6 +184,12 @@ const updateModule = async (req, res, next) => {
       });
     }
 
+    try {
+      await ingestCourseKnowledge(updatedModule.course);
+    } catch (error) {
+      console.error("Module knowledge ingestion failed:", error.message);
+    }
+
     return res.status(200).json({
       success: true,
       message: "Module updated successfully",
@@ -203,18 +219,31 @@ const deleteModule = async (req, res, next) => {
       });
     }
 
-    const deletedModule = await Module.findByIdAndDelete(id);
+    const module = await Module.findById(id);
 
-    if (!deletedModule) {
+    if (!module) {
       return res.status(404).json({
         success: false,
         message: "Module not found",
       });
     }
 
+    // Delete lessons belonging to this module
+    await Lesson.deleteMany({ module: id });
+
+    // Delete module
+    await Module.findByIdAndDelete(id);
+
+    // Re-index course knowledge
+    try {
+      await ingestCourseKnowledge(module.course);
+    } catch (error) {
+      console.error("Module knowledge ingestion failed:", error.message);
+    }
+
     return res.status(200).json({
       success: true,
-      message: "Module deleted successfully",
+      message: "Module and its lessons deleted successfully",
     });
   } catch (error) {
     next(error);

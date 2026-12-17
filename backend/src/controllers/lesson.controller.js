@@ -2,6 +2,9 @@
 const mongoose = require("mongoose");
 const Lesson = require("../models/Lesson");
 const Module = require("../models/Module");
+const {
+  ingestCourseKnowledge,
+} = require("../services/courseKnowledgeIngestion.service");
 
 // CREATE LESSON
 const createLesson = async (req, res, next) => {
@@ -57,7 +60,11 @@ const createLesson = async (req, res, next) => {
       isFreePreview,
       status,
     });
-
+    try {
+      await ingestCourseKnowledge(existingModule.course);
+    } catch (error) {
+      console.error("Lesson knowledge ingestion failed:", error.message);
+    }
     return res.status(201).json({
       success: true,
       message: "Lesson created successfully",
@@ -204,6 +211,22 @@ const updateLesson = async (req, res, next) => {
       });
     }
 
+    const contentChanged = ["title", "description", "status"].some(
+      (field) => updates[field] !== undefined
+    );
+
+    if (contentChanged) {
+      try {
+        const existingModule = await Module.findById(lesson.module);
+
+        if (existingModule) {
+          await ingestCourseKnowledge(existingModule.course);
+        }
+      } catch (error) {
+        console.error("Lesson knowledge ingestion failed:", error.message);
+      }
+    }
+
     return res.status(200).json({
       success: true,
       message: "Lesson updated successfully",
@@ -233,13 +256,26 @@ const deleteLesson = async (req, res, next) => {
       });
     }
 
-    const lesson = await Lesson.findByIdAndDelete(id);
+    const lesson = await Lesson.findById(id);
 
     if (!lesson) {
       return res.status(404).json({
         success: false,
         message: "Lesson not found",
       });
+    }
+
+    const existingModule = await Module.findById(lesson.module);
+
+    await Lesson.findByIdAndDelete(id);
+
+    // Re-index course knowledge
+    if (existingModule) {
+      try {
+        await ingestCourseKnowledge(existingModule.course);
+      } catch (error) {
+        console.error("Lesson knowledge ingestion failed:", error.message);
+      }
     }
 
     return res.status(200).json({

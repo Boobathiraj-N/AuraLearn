@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 const Course = require("../models/Course");
 const Module = require("../models/Module");
 const Lesson = require("../models/Lesson");
+const {
+  ingestCourseKnowledge,
+} = require("../services/courseKnowledgeIngestion.service");
 
 const generateSlug = (title) => {
   return title
@@ -49,6 +52,14 @@ const createCourse = async (req, res, next) => {
       status,
       createdBy: req.user.id,
     });
+
+    if (course.status === "published") {
+      try {
+        await ingestCourseKnowledge(course._id);
+      } catch (error) {
+        console.error("Course knowledge ingestion failed:", error.message);
+      }
+    }
 
     return res.status(201).json({
       success: true,
@@ -170,6 +181,27 @@ const updateCourse = async (req, res, next) => {
         success: false,
         message: "Course not found",
       });
+    }
+
+    const knowledgeFields = [
+      "title",
+      "description",
+      "introduction",
+      "category",
+      "level",
+      "status",
+    ];
+
+    const shouldReindex = knowledgeFields.some(
+      (field) => updates[field] !== undefined
+    );
+
+    if (shouldReindex) {
+      try {
+        await ingestCourseKnowledge(course._id);
+      } catch (error) {
+        console.error("Course knowledge ingestion failed:", error.message);
+      }
     }
 
     return res.status(200).json({

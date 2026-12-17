@@ -119,27 +119,6 @@ function CourseKnowledgeAI() {
                 <p className="whitespace-pre-wrap text-sm leading-6">
                   {message.content}
                 </p>
-
-                {message.sources?.length > 0 && (
-                  <div className="mt-4 border-t border-gray-200 pt-3">
-                    <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-600">
-                      <BookOpen size={14} />
-                      Sources
-                    </p>
-
-                    {message.sources.map((source, sourceIndex) => (
-                      <div
-                        key={`${source.courseId}-${sourceIndex}`}
-                        className="mb-1 text-xs text-gray-500"
-                      >
-                        Course ID: {source.courseId}
-                        {source.sourceType && (
-                          <span> · {source.sourceType}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
 
               {message.role === "user" && (

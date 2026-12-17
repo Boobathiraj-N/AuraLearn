@@ -12,18 +12,34 @@ const ingestCourseKnowledge = async (courseId) => {
   // 1. Fetch course
   const course = await Course.findById(courseId);
 
+  // 2. Course not found: remove old chunks
   if (!course) {
-    throw new Error("Course not found");
+    await CourseKnowledgeChunk.deleteMany({ courseId });
+
+    return {
+      courseId,
+      chunksCreated: 0,
+      status: "skipped",
+      reason: "Course not found",
+    };
   }
 
-  // 2. Fetch additional AI knowledge
+  // 3. Only published courses should be indexed
+  if (course.status !== "published") {
+    await CourseKnowledgeChunk.deleteMany({ courseId });
+
+    return {
+      courseId,
+      chunksCreated: 0,
+      status: "skipped",
+      reason: "Course is not published",
+    };
+  }
+
+  // 4. Fetch optional additional AI knowledge
   const knowledge = await CourseKnowledge.findOne({ courseId });
 
-  if (!knowledge) {
-    throw new Error("Course knowledge not found");
-  }
-
-  // 3. Fetch published modules
+  // 5. Fetch published modules
   const modules = await Module.find({
     course: courseId,
     status: "published",
@@ -31,62 +47,88 @@ const ingestCourseKnowledge = async (courseId) => {
 
   const moduleIds = modules.map((module) => module._id);
 
-  // 4. Fetch published lessons
+  // 6. Fetch published lessons
   const lessons = await Lesson.find({
     module: { $in: moduleIds },
     status: "published",
   }).sort({ order: 1 });
 
-  // 5. Prepare course knowledge text
-  const sections = [
-    `Course Title: ${course.title}`,
-    `Category: ${course.category}`,
-    `Description: ${course.description}`,
-    `Introduction: ${course.introduction}`,
-    `Level: ${course.level}`,
-    `Target Audience: ${knowledge.targetAudience.join(", ")}`,
-    `Prerequisites: ${knowledge.prerequisites.join(", ")}`,
-    `Skills Covered: ${knowledge.skillsCovered.join(", ")}`,
-    `Learning Outcomes: ${knowledge.learningOutcomes.join(", ")}`,
-    `Career Paths: ${knowledge.careerPaths.join(", ")}`,
-    `Sales Talking Points: ${knowledge.salesTalkingPoints.join(", ")}`,
-    `Support Information: ${knowledge.supportInformation.join(", ")}`,
-  ];
+  // 7. Prepare course content
+  const sections = [];
 
-  // 6. Add module and lesson information
+  const addSection = (label, value) => {
+    if (value && String(value).trim()) {
+      sections.push(`${label}: ${String(value).trim()}`);
+    }
+  };
+
+  const addArraySection = (label, values) => {
+    if (Array.isArray(values) && values.length > 0) {
+      addSection(label, values.join(", "));
+    }
+  };
+
+  // Course information
+  addSection("Course Title", course.title);
+  addSection("Category", course.category);
+  addSection("Description", course.description);
+  addSection("Introduction", course.introduction);
+  addSection("Level", course.level);
+
+  // Optional additional AI knowledge
+  if (knowledge) {
+    addArraySection("Target Audience", knowledge.targetAudience);
+    addArraySection("Prerequisites", knowledge.prerequisites);
+    addArraySection("Skills Covered", knowledge.skillsCovered);
+    addArraySection("Learning Outcomes", knowledge.learningOutcomes);
+    addArraySection("Career Paths", knowledge.careerPaths);
+    addArraySection("Sales Talking Points", knowledge.salesTalkingPoints);
+    addArraySection("Support Information", knowledge.supportInformation);
+
+    if (Array.isArray(knowledge.faqs)) {
+      knowledge.faqs.forEach((faq) => {
+        addSection(
+          "FAQ",
+          `Question: ${faq.question}\nAnswer: ${faq.answer}`
+        );
+      });
+    }
+  }
+
+  // Module and lesson information
   modules.forEach((module) => {
-    sections.push(`Module: ${module.title}`);
-    sections.push(`Module Description: ${module.description}`);
+    addSection("Module", module.title);
+    addSection("Module Description", module.description);
 
     const moduleLessons = lessons.filter(
-      (lesson) => lesson.module.toString() === module._id.toString()
+      (lesson) =>
+        lesson.module.toString() === module._id.toString()
     );
 
     moduleLessons.forEach((lesson) => {
-      sections.push(`Lesson: ${lesson.title}`);
-      sections.push(`Lesson Description: ${lesson.description}`);
+      addSection("Lesson", lesson.title);
+      addSection("Lesson Description", lesson.description);
     });
   });
 
-  // 7. Add FAQs
-  knowledge.faqs.forEach((faq) => {
-    sections.push(
-      `Question: ${faq.question}\nAnswer: ${faq.answer}`
-    );
-  });
+  // 8. Combine content
+  const fullText = sections.join("\n\n");
 
-  const fullText = sections
-    .filter(Boolean)
-    .join("\n\n");
-
-  // 8. Split into chunks
+  // 9. Split content into chunks
   const chunks = splitTextIntoChunks(fullText);
 
+  // Remove old chunks if there is no content
   if (!chunks.length) {
-    throw new Error("Course knowledge content is empty");
+    await CourseKnowledgeChunk.deleteMany({ courseId });
+
+    return {
+      courseId,
+      chunksCreated: 0,
+      status: "completed",
+    };
   }
 
-  // 9. Generate embeddings
+  // 10. Generate all embeddings before saving
   const chunkDocuments = [];
 
   for (let i = 0; i < chunks.length; i++) {
@@ -103,7 +145,7 @@ const ingestCourseKnowledge = async (courseId) => {
     });
   }
 
-  // 10. Save or update chunks
+  // 11. Upsert chunks
   const operations = chunkDocuments.map((chunk) => ({
     updateOne: {
       filter: {
@@ -119,7 +161,7 @@ const ingestCourseKnowledge = async (courseId) => {
 
   await CourseKnowledgeChunk.bulkWrite(operations);
 
-  // 11. Remove outdated chunks
+  // 12. Remove outdated chunks
   await CourseKnowledgeChunk.deleteMany({
     courseId,
     chunkIndex: { $gte: chunks.length },
@@ -128,6 +170,7 @@ const ingestCourseKnowledge = async (courseId) => {
   return {
     courseId,
     chunksCreated: chunks.length,
+    status: "completed",
   };
 };
 
