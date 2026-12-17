@@ -80,6 +80,22 @@ const askCourseKnowledge = async ({ question, team }) => {
 
   const searchText = question.toLowerCase();
 
+  // Detect total course count questions
+const isTotalCourseCountQuestion =
+  /\b(how many|count|number of|total)\b/i.test(question) &&
+  /\b(courses|course)\b/i.test(question);
+
+if (isTotalCourseCountQuestion) {
+  const count = await Course.countDocuments({
+    status: "published",
+  });
+
+  return {
+    answer: `AuraLearn has ${count} published courses.`,
+    sources: [],
+  };
+}
+
   // Detect category count questions
   const requestedCategory = detectCategory(question);
 
